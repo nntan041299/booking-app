@@ -452,7 +452,7 @@ function WelcomeCard({
               </div>
             </div>
             <Link
-              to="/services"
+              to={`/services/${lastVisit.serviceId}/book`}
               className="inline-flex items-center min-h-11 px-4.5 rounded-[10px] border-[1.5px] border-spa-green bg-white text-spa-green-800 text-[15px] font-semibold no-underline hover:bg-spa-green-50"
             >
               Book it again
@@ -565,7 +565,7 @@ function ServiceCard({
           {service.durationMinutes} min · {formatPrice(service.price)}
         </div>
         <Link
-          to="/services"
+          to={`/services/${service.id}/book`}
           className="mt-auto inline-flex items-center justify-center min-h-11 px-4 rounded-[10px] border-[1.5px] border-spa-green bg-white text-spa-green-800 text-[15px] font-semibold no-underline hover:bg-spa-green-50"
         >
           Book
