@@ -26,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.stream.Collectors;
 import java.util.Map;
 import java.util.List;
@@ -144,6 +146,11 @@ public class AppointmentService {
         return Duration.ofMinutes(paymentWindowMinutes);
     }
 
+    /** The moment the payment window of the booking ends. */
+    private LocalDateTime paymentDeadline(Appointment appointment) {
+        return appointment.getCreatedAt().plus(paymentWindow());
+    }
+
     /**
      * Marks a WAITING_PAYMENT booking as PAID. Paying twice is a no-op. Until a payment provider is wired in,
      * the customer triggers this; later the provider's payment webhook should call it instead.
@@ -151,7 +158,7 @@ public class AppointmentService {
     @Transactional
     public AppointmentResponse pay(Long id, PayAppointmentRequest request) {
         Appointment appointment = findMine(id);
-        boolean paymentWindowOver = appointment.getCreatedAt().plus(paymentWindow()).isBefore(LocalDateTime.now());
+        boolean paymentWindowOver = paymentDeadline(appointment).isBefore(LocalDateTime.now());
         if (appointment.getStatus() == AppointmentStatus.EXPIRED
                 || appointment.getStatus() == AppointmentStatus.WAITING_PAYMENT && paymentWindowOver) {
             throw new IllegalArgumentException(ErrorCode.APPOINTMENT_EXPIRED.name());
@@ -217,11 +224,15 @@ public class AppointmentService {
 
     private AppointmentResponse toResponse(Appointment appointment, String employeeName) {
         AppointmentViewStatus status = viewStatus(appointment);
+        // Sent with an offset so the browser counts down correctly in any time zone.
+        OffsetDateTime paymentExpiresAt = status == AppointmentViewStatus.WAITING_PAYMENT
+                ? paymentDeadline(appointment).atZone(ZoneId.systemDefault()).toOffsetDateTime()
+                : null;
         return new AppointmentResponse(appointment.getId(), appointment.getCustomerId(),
                 appointment.getEmployeeId(), employeeName, appointment.getServiceId(),
                 appointment.getServiceName(), appointment.getDurationMinutes(),
                 appointment.getStartAt(), appointment.getEndAt(), appointment.getPrice(),
-                appointment.isPaid(), status, appointment.getNote());
+                appointment.isPaid(), status, appointment.getNote(), paymentExpiresAt, paymentWindowMinutes);
     }
 
     /** The whole appointment must fit inside one of the employee's working ranges on that day. */

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Layout from "@/layouts/Layout";
@@ -29,6 +29,24 @@ const time = (value: string) =>
 
 const weekday = (value: string) =>
   toDate(value).toLocaleDateString(undefined, { weekday: "long" });
+
+/** Seconds left until the deadline, updated every second. Undefined when there is no deadline. */
+const useSecondsLeft = (deadline?: string | null) => {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!deadline) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [deadline]);
+
+  if (!deadline) return undefined;
+  return Math.max(0, Math.ceil((Date.parse(deadline) - now) / 1000));
+};
+
+/** 754 -> "12:34" */
+const countdown = (seconds: number) =>
+  `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
 const primary =
   "inline-flex items-center justify-center min-h-12.5 px-6 rounded-xl border-0 bg-spa-green text-white text-base font-semibold no-underline cursor-pointer hover:bg-spa-green-800 disabled:bg-spa-line disabled:text-spa-muted disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spa-green";
@@ -98,6 +116,8 @@ const BookConfirm = () => {
     },
   });
 
+  const secondsLeft = useSecondsLeft(appointment?.paymentExpiresAt);
+
   if (isLoading) {
     return (
       <Layout>
@@ -127,7 +147,12 @@ const BookConfirm = () => {
     );
   }
 
-  if (appointment.status === "EXPIRED") {
+  // The server marks late bookings EXPIRED a little after the deadline, so check the countdown too.
+  const timedOut =
+    appointment.status === "WAITING_PAYMENT" && secondsLeft === 0;
+
+  if (appointment.status === "EXPIRED" || timedOut) {
+    const minutes = appointment.paymentWindowMinutes;
     return (
       <Layout>
         <div className="max-w-160 mx-auto px-4 md:px-8 pt-14 text-center flex flex-col items-center gap-4">
@@ -138,10 +163,14 @@ const BookConfirm = () => {
             This booking expired
           </h1>
           <p className="m-0 text-spa-muted">
-            We did not receive your payment within 5 minutes, so the time was
-            released. Choose a time again to book.
+            We did not receive your payment within {minutes}{" "}
+            {minutes === 1 ? "minute" : "minutes"}, so the time was released.
+            Choose a time again to book.
           </p>
-          <Link to={`/services/${appointment.serviceId}/book`} className={primary}>
+          <Link
+            to={`/services/${appointment.serviceId}/book`}
+            className={primary}
+          >
             Choose a time again
           </Link>
         </div>
@@ -210,6 +239,8 @@ const BookConfirm = () => {
     );
   }
 
+  const timeLeft = countdown(secondsLeft ?? 0);
+
   return (
     <Layout>
       <div className="max-w-300 mx-auto px-4 md:px-8 pt-8 pb-16 flex flex-col gap-7">
@@ -244,7 +275,8 @@ const BookConfirm = () => {
               Pay to confirm your booking
             </h1>
             <p className="mt-2 mb-0 text-base text-spa-muted">
-              We are holding this time for you. Pay within 5 minutes or it is
+              We are holding this time for you. Pay within{" "}
+              <strong className="tabular-nums">{timeLeft}</strong> or it is
               released.
             </p>
           </div>
@@ -335,7 +367,9 @@ const BookConfirm = () => {
               </span>
             </div>
             <p className="m-0 text-sm text-spa-muted leading-normal">
-              Your time is held for 5 minutes. Pay before it ends.
+              Your time is held for{" "}
+              <strong className="tabular-nums">{timeLeft}</strong> more. Pay
+              before it ends.
             </p>
             {pay.isError && (
               <p role="alert" className="m-0 text-sm text-spa-danger">
