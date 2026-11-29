@@ -41,7 +41,7 @@ public class AppointmentService {
     private final CurrentUserProvider currentUserProvider;
 
     /** Minutes a customer has to pay before the booking expires (see {@link AppointmentPaymentExpiryJob}). */
-    @Value("${appointment.payment-expiry.window-minutes:5}")
+    @Value("${appointment.payment-expiry.window-minutes}")
     private long paymentWindowMinutes;
 
     /** Books the slot for the current customer as WAITING_PAYMENT; it is booked for everyone until paid, released or expired. */

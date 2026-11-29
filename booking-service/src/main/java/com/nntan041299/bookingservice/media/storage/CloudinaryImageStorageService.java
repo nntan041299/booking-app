@@ -29,9 +29,9 @@ public class CloudinaryImageStorageService implements ImageStorageService {
     private final String cloudName;
 
     public CloudinaryImageStorageService(
-            @Value("${app.storage.cloudinary.cloud-name:}") String cloudName,
-            @Value("${app.storage.cloudinary.api-key:}") String apiKey,
-            @Value("${app.storage.cloudinary.api-secret:}") String apiSecret) {
+            @Value("${app.storage.cloudinary.cloud-name}") String cloudName,
+            @Value("${app.storage.cloudinary.api-key}") String apiKey,
+            @Value("${app.storage.cloudinary.api-secret}") String apiSecret) {
         this.cloudName = cloudName;
         if (StringUtils.hasText(cloudName) && StringUtils.hasText(apiKey) && StringUtils.hasText(apiSecret)) {
             this.cloudinary = new Cloudinary(ObjectUtils.asMap(
