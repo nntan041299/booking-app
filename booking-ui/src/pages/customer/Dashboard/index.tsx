@@ -89,7 +89,7 @@ const BookIcon = () => (
 
 const CustomerDashboard = () => {
   const { firstName } = useSelector(selectUser);
-  const [tab, setTab] = useState<Tab>("upcoming");
+  const [tab, setTab] = useState<Tab | null>(null);
 
   const appointmentsQuery = useQuery({
     queryKey: ["my-appointments"],
@@ -138,7 +138,8 @@ const CustomerDashboard = () => {
   const next = upcoming[0];
   const lastVisit = past[0];
   const isNewGuest = !upcoming.length && !past.length;
-  const shownTab: Tab = tab === "past" && !past.length ? "upcoming" : tab;
+  // Opens on Past when nothing is upcoming, so past visits show right away.
+  const shownTab: Tab = tab ?? (upcoming.length ? "upcoming" : "past");
   const rows = shownTab === "upcoming" ? upcoming : past;
   const name = firstName ?? "";
 
@@ -192,72 +193,71 @@ const CustomerDashboard = () => {
           )
         )}
 
-        <section
-          aria-labelledby="h-appts"
-          className="bg-white border border-spa-line rounded-[18px] p-7 flex flex-col gap-5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="h-appts" className="m-0 text-xl font-semibold">
-              Appointments
-            </h2>
-            {!isNewGuest && (
-              <div className="inline-flex gap-1 p-1 bg-spa-canvas rounded-xl">
-                {(
-                  [
-                    ["upcoming", `Upcoming (${upcoming.length})`],
-                    ["past", `Past (${past.length})`],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={shownTab === key}
-                    onClick={() => setTab(key)}
-                    className={`min-h-11 px-4.5 rounded-[9px] text-[15px] cursor-pointer border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spa-green ${
-                      shownTab === key
-                        ? "bg-white text-spa-ink font-semibold shadow-[0_1px_3px_rgba(31,42,38,0.15)]"
-                        : "bg-transparent text-spa-text font-medium"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {rows.length === 0 ? (
-            !isLoading && (
-              <div className="border-[1.5px] border-dashed border-spa-border-strong rounded-[14px] px-6 py-9 text-center flex flex-col items-center gap-2">
-                <div className="text-[17px] font-semibold">
-                  {isNewGuest
-                    ? "No appointments yet"
-                    : "No upcoming appointments"}
+        {!isNewGuest && (
+          <section
+            aria-labelledby="h-appts"
+            className="bg-white border border-spa-line rounded-[18px] p-7 flex flex-col gap-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="h-appts" className="m-0 text-xl font-semibold">
+                Appointments
+              </h2>
+              {
+                <div className="inline-flex gap-1 p-1 bg-spa-canvas rounded-xl">
+                  {(
+                    [
+                      ["upcoming", `Upcoming (${upcoming.length})`],
+                      ["past", `Past (${past.length})`],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={shownTab === key}
+                      onClick={() => setTab(key)}
+                      className={`min-h-11 px-4.5 rounded-[9px] text-[15px] cursor-pointer border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spa-green ${
+                        shownTab === key
+                          ? "bg-white text-spa-ink font-semibold shadow-[0_1px_3px_rgba(31,42,38,0.15)]"
+                          : "bg-transparent text-spa-text font-medium"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
-                <p className="m-0 max-w-110 text-[15px] leading-normal text-spa-muted">
-                  {isNewGuest
-                    ? "Once you book a treatment, it will show up here with the time and therapist."
-                    : "Your past visits are in the Past tab. Book your next one whenever you are ready."}
-                </p>
-                <Link
-                  to="/services"
-                  className="inline-flex items-center min-h-11 px-5 mt-2.5 rounded-[10px] bg-spa-green text-white font-semibold text-[15px] no-underline hover:bg-spa-green-800"
-                >
-                  Book an appointment
-                </Link>
-              </div>
-            )
-          ) : (
-            <ul className="list-none m-0 p-0 flex flex-col">
-              {rows.map((appointment) => (
-                <AppointmentRow
-                  key={appointment.id}
-                  appointment={appointment}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
+              }
+            </div>
+
+            {rows.length === 0 ? (
+              !isLoading && (
+                <div className="border-[1.5px] border-dashed border-spa-border-strong rounded-[14px] px-6 py-9 text-center flex flex-col items-center gap-2">
+                  <div className="text-[17px] font-semibold">
+                    No upcoming appointments
+                  </div>
+                  <p className="m-0 max-w-110 text-[15px] leading-normal text-spa-muted">
+                    Your past visits are in the Past tab. Book your next one
+                    whenever you are ready.
+                  </p>
+                  <Link
+                    to="/services"
+                    className="inline-flex items-center min-h-11 px-5 mt-2.5 rounded-[10px] bg-spa-green text-white font-semibold text-[15px] no-underline hover:bg-spa-green-800"
+                  >
+                    Book an appointment
+                  </Link>
+                </div>
+              )
+            ) : (
+              <ul className="list-none m-0 p-0 flex flex-col">
+                {rows.map((appointment) => (
+                  <AppointmentRow
+                    key={appointment.id}
+                    appointment={appointment}
+                  />
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         {suggestions.length > 0 && (
           <section aria-labelledby="h-book" className="flex flex-col gap-4.5">

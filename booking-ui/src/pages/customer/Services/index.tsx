@@ -165,7 +165,7 @@ const CustomerServices = () => {
                             {service.description}
                           </p>
                         )}
-                        <div className="flex items-baseline justify-between mt-1.5">
+                        <div className="flex items-baseline justify-between mt-auto pt-1.5">
                           <span className="text-sm text-spa-text">
                             {service.durationMinutes} min
                           </span>
