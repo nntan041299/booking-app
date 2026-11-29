@@ -5,6 +5,25 @@ server:
   servlet:
     context-path: /booking-service/api
   port: 8080
+  tomcat:
+    mbeanregistry:
+      enabled: true # lets Actuator report Tomcat's request threads
+
+# ---------------------------------------------------------------------------
+# Monitoring
+# ---------------------------------------------------------------------------
+management:
+  # Actuator gets its own port without sign-in, so keep it private (see SecurityConfig).
+  server:
+    port: ${MANAGEMENT_PORT}
+    address: ${MANAGEMENT_ADDRESS}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,threaddump
+  metrics:
+    tags:
+      application: ${spring.application.name}
 
 # ---------------------------------------------------------------------------
 # Database
