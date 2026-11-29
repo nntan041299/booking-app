@@ -19,9 +19,9 @@
   border-color: var(--color-spa-divider);
 }
 
-/* A row per 30 minutes. */
+/* A row per start step; 44px stands for 30 minutes, so the scale stays the same. */
 .booking-calendar .fc-timegrid-slot {
-  height: 44px;
+  height: var(--slot-h, 44px);
 }
 
 .booking-calendar .fc-timegrid-axis,
