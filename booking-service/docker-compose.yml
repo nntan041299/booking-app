@@ -14,5 +14,38 @@ services:
     volumes:
       - booking-db:/var/lib/postgresql/data
 
+  # Monitoring. Started only when named: docker compose up -d prometheus grafana
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: booking-prometheus
+    profiles: [monitoring]
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - booking-prometheus:/prometheus
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    container_name: booking-grafana
+    profiles: [monitoring]
+    restart: unless-stopped
+    environment:
+      # Used on the first start only. When empty, Grafana starts with its default login.
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-}
+    ports:
+      - "127.0.0.1:3001:3000" # 3000 is taken by the web app
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - booking-grafana:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   booking-db:
+  booking-prometheus:
+  booking-grafana:

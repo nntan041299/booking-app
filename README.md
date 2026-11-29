@@ -62,6 +62,8 @@ The service has **no default values**, so every variable below must be set. They
 | `GOOGLE_OAUTH2_CLIENT_ID` | Google OAuth client ID | `<your client ID>` |
 | `GOOGLE_OAUTH2_CLIENT_SECRET` | Google OAuth client secret | `<your client secret>` |
 | `GOOGLE_OAUTH2_REDIRECT_URL` | Where Google sends the user back | `http://localhost:3000/google/login/callback` |
+| `MANAGEMENT_PORT` | Port for the monitoring endpoints, different from `8080` | `8081` |
+| `MANAGEMENT_ADDRESS` | Network address that port listens on. It has no sign-in, so keep it private | `127.0.0.1` |
 
 If you don't use Google sign-in, keep the placeholder client ID and secret. The variables still have to be set.
 
@@ -94,6 +96,9 @@ GOOGLE_OAUTH2_URL=https://accounts.google.com/o/oauth2/v2/auth
 GOOGLE_OAUTH2_CLIENT_ID='<your-client-id>'
 GOOGLE_OAUTH2_CLIENT_SECRET='<your-client-secret>'
 GOOGLE_OAUTH2_REDIRECT_URL=http://localhost:3000/google/login/callback
+
+MANAGEMENT_PORT=8081
+MANAGEMENT_ADDRESS=127.0.0.1
 ```
 
 You can generate a `JWT_SECRET` with:
@@ -143,6 +148,51 @@ Open `http://localhost:3000`.
 
 Other commands: `npm run build`, `npm run lint`, `npm run format`.
 
+## Monitoring
+
+Graphs of memory, CPU, threads and the database connection pool.
+
+The API publishes metrics through Spring Boot Actuator, Prometheus collects them every 5 seconds, and Grafana shows them.
+
+### Start
+
+1. Set `MANAGEMENT_PORT=8081` and `MANAGEMENT_ADDRESS=127.0.0.1` for the API, then restart it.
+2. Choose a Grafana password and start the two containers:
+
+   ```bash
+   cd booking-service
+   GF_SECURITY_ADMIN_PASSWORD='<your password>' docker compose up -d prometheus grafana
+   ```
+
+3. Open Grafana at `http://localhost:3001` and sign in as `admin`. The dashboards are in the **Booking App** folder:
+
+   - **JVM (Micrometer)**: memory, CPU, threads, garbage collection, requests
+   - **Spring Boot JDBC & HikariCP**: database connection pool
+
+The password is applied only when Grafana starts for the first time. If you leave it out, Grafana uses its default password (`admin`) and asks you to change it.
+
+To check that Prometheus can read the API, open `http://localhost:9090/targets`. The `booking-service` target should be `UP`.
+
+Stop monitoring with `docker compose stop prometheus grafana`.
+
+If you use a different `MANAGEMENT_PORT`, change it in [`monitoring/prometheus.yml`](booking-service/monitoring/prometheus.yml) too.
+
+### Useful metrics
+
+| Metric | Meaning |
+|---|---|
+| `jvm_memory_used_bytes` | Java memory in use |
+| `process_cpu_usage` | CPU used by the API (0 to 1) |
+| `hikaricp_connections_active` | Database connections in use |
+| `hikaricp_connections_pending` | Requests waiting for a connection. It should stay near 0 |
+
+### Who can read the monitoring data
+
+- The endpoints (`health`, `info`, `metrics`, `prometheus`, `threaddump`) are on `MANAGEMENT_PORT` under `/actuator`, for example `http://localhost:8081/actuator/health`.
+- That port has **no sign-in**. With `MANAGEMENT_ADDRESS=127.0.0.1`, only programs on the same machine can reach it, including the Prometheus container with Docker Desktop. Never expose it to the internet.
+- The API port (`8080`) does not serve these endpoints.
+- Prometheus (`9090`) and Grafana (`3001`) only listen on your own machine.
+
 ## Test accounts
 
 > **Local development only.** These passwords are public. Change or remove these accounts anywhere else, and never use them on a shared or live server.
@@ -162,7 +212,8 @@ booking-app/
 │   ├── src/main/resources/
 │   │   ├── application.yml     configuration
 │   │   └── db/migration/       Flyway SQL migrations
-│   ├── docker-compose.yml      local PostgreSQL
+│   ├── monitoring/             Prometheus and Grafana settings, dashboards
+│   ├── docker-compose.yml      local PostgreSQL, Prometheus, Grafana
 │   └── Dockerfile              runs the built jar
 └── booking-ui/                 web app
     ├── src/                    pages, components, services, router
