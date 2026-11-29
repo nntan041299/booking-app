@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -18,6 +18,7 @@ import {
   fullWhen,
   greeting,
   initialsOf,
+  isHoldActive,
   monthShort,
   relativeDay,
   weekdayAndTime,
@@ -112,13 +113,26 @@ const CustomerDashboard = () => {
     [appointmentsQuery.data],
   );
   // Unpaid bookings: the slot is held until the customer pays or the hold expires.
+  const [now, setNow] = useState(() => Date.now());
   const waiting = useMemo(
     () =>
       (appointmentsQuery.data ?? [])
-        .filter((a) => a.status === "WAITING_PAYMENT")
+        .filter((a) => isHoldActive(a, now))
         .sort((a, b) => a.startAt.localeCompare(b.startAt)),
-    [appointmentsQuery.data],
+    [appointmentsQuery.data, now],
   );
+  // Re-check when the earliest shown hold runs out, so that booking disappears without a reload.
+  useEffect(() => {
+    const deadlines = waiting.flatMap((a) =>
+      a.paymentExpiresAt ? [Date.parse(a.paymentExpiresAt)] : [],
+    );
+    if (!deadlines.length) return;
+    const timer = setTimeout(
+      () => setNow(Date.now()),
+      Math.max(0, Math.min(...deadlines) - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [waiting]);
   const past = useMemo(
     () =>
       (appointmentsQuery.data ?? [])
