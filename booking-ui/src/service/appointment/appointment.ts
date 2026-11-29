@@ -1,7 +1,8 @@
 import { request, ENDPOINT } from "@/rest";
 
 /** WAITING_PAYMENT: the slot is held for the customer, who has not paid yet. EXPIRED: not paid in time. */
-export type AppointmentStatus = "WAITING_PAYMENT" | "EXPIRED" | "UPCOMING" | "COMPLETED";
+export type AppointmentStatus =
+  "WAITING_PAYMENT" | "EXPIRED" | "UPCOMING" | "COMPLETED";
 
 export interface AppointmentItem {
   id: number;
@@ -20,6 +21,10 @@ export interface AppointmentItem {
   paid: boolean;
   status: AppointmentStatus;
   note?: string;
+  /** When the payment hold ends, e.g. "2026-11-22T03:45:00Z". Only set while WAITING_PAYMENT. */
+  paymentExpiresAt?: string | null;
+  /** How many minutes a customer has to pay after booking. */
+  paymentWindowMinutes: number;
 }
 
 /** The signed-in customer's appointments, latest first. */

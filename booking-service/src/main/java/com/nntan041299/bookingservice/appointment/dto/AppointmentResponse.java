@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Getter
@@ -24,4 +25,8 @@ public class AppointmentResponse {
     /** {@code WAITING_PAYMENT} until the customer pays, {@code EXPIRED} if they did not; then {@code UPCOMING} until the appointment ends, then {@code COMPLETED}. */
     private AppointmentViewStatus status;
     private String note;
+    /** The moment the payment hold ends (UTC); {@code null} unless the status is {@code WAITING_PAYMENT}. */
+    private Instant paymentExpiresAt;
+    /** How many minutes a customer has to pay after booking. */
+    private long paymentWindowMinutes;
 }
