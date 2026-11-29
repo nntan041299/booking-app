@@ -2,6 +2,15 @@ import type { AppointmentItem } from "@/service/appointment";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * Whether an unpaid booking is still held at `now`. The server marks late bookings EXPIRED a little
+ * after the deadline, so a WAITING_PAYMENT booking can already be too late to pay.
+ */
+export const isHoldActive = (appointment: AppointmentItem, now: number) =>
+  appointment.status === "WAITING_PAYMENT" &&
+  (!appointment.paymentExpiresAt ||
+    Date.parse(appointment.paymentExpiresAt) > now);
+
 /** The API sends local date-times without a zone; `new Date` reads them as local time. */
 export const toDate = (value: string) => new Date(value);
 
