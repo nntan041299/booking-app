@@ -25,7 +25,7 @@ public class TokenBlacklistService {
 
     // Runs on a configurable interval to purge tokens that have already expired naturally
     @Transactional
-    @Scheduled(fixedRateString = "${token.blacklist.cleanup-interval-ms:3600000}")
+    @Scheduled(fixedRateString = "${token.blacklist.cleanup-interval-ms}")
     public void evictExpiredTokens() {
         revokedTokenRepository.deleteAllExpiredBefore(Instant.now());
     }

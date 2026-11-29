@@ -32,7 +32,7 @@ public class ImageUploadService {
 
     public ImageUploadService(
             ImageStorageService imageStorageService,
-            @Value("${app.storage.folder-prefix:spa}") String folderPrefix) {
+            @Value("${app.storage.folder-prefix}") String folderPrefix) {
         this.imageStorageService = imageStorageService;
         this.folderPrefix = folderPrefix;
     }

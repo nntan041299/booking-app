@@ -17,10 +17,10 @@ public class JwtUtil {
     @Value("${jwt.secret}")
     private String secret;
 
-    @Value("${jwt.access-token-expiration:900000}")
+    @Value("${jwt.access-token-expiration}")
     private long accessTokenExpiration;
 
-    @Value("${jwt.refresh-token-expiration:604800000}")
+    @Value("${jwt.refresh-token-expiration}")
     private long refreshTokenExpiration;
 
     private Key signingKey() {

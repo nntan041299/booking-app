@@ -18,7 +18,7 @@ public class AppointmentPaymentExpiryJob {
     private final AppointmentRepository appointmentRepository;
     private final AppointmentService appointmentService;
 
-    @Scheduled(fixedRateString = "${appointment.payment-expiry.check-interval-ms:60000}")
+    @Scheduled(fixedRateString = "${appointment.payment-expiry.check-interval-ms}")
     @Transactional
     public void expireUnpaidBookings() {
         LocalDateTime now = LocalDateTime.now();

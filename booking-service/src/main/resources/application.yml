@@ -11,7 +11,7 @@ server:
 # ---------------------------------------------------------------------------
 db:
   host: ${DB_HOST}
-  port: ${DB_PORT:5432}
+  port: ${DB_PORT}
   name: ${DB_NAME}
   username: ${DB_USERNAME}
   password: ${DB_PASSWORD}
@@ -70,21 +70,21 @@ feign:
 # Auth / Security
 # ---------------------------------------------------------------------------
 allowed:
-  urls: ${ALLOWED_ORIGIN:https://your-frontend-domain.com}
+  urls: ${ALLOWED_ORIGIN}
 
 jwt:
-  secret: ${JWT_SECRET:local-dev-secret-key-must-be-at-least-256-bits-long}
-  access-token-expiration: ${JWT_ACCESS_EXPIRATION:900000}    # 15 min
-  refresh-token-expiration: ${JWT_REFRESH_EXPIRATION:604800000} # 7 days
+  secret: ${JWT_SECRET}
+  access-token-expiration: ${JWT_ACCESS_EXPIRATION}    # 15 min
+  refresh-token-expiration: ${JWT_REFRESH_EXPIRATION} # 7 days
 
 token:
   blacklist:
-    cleanup-interval-ms: ${TOKEN_BLACKLIST_CLEANUP_INTERVAL_MS:3600000} # 1 hour
+    cleanup-interval-ms: ${TOKEN_BLACKLIST_CLEANUP_INTERVAL_MS} # 1 hour
 
 appointment:
   payment-expiry:
-    check-interval-ms: ${APPOINTMENT_PAYMENT_EXPIRY_CHECK_INTERVAL_MS:60000} # 1 minute
-    window-minutes: ${APPOINTMENT_PAYMENT_WINDOW_MINUTES:5} # time to pay before a booking expires
+    check-interval-ms: ${APPOINTMENT_PAYMENT_EXPIRY_CHECK_INTERVAL_MS} # 1 minute
+    window-minutes: ${APPOINTMENT_PAYMENT_WINDOW_MINUTES} # time to pay before a booking expires
 
 # ---------------------------------------------------------------------------
 # External clients
@@ -93,12 +93,12 @@ app:
   # Where images are hosted. "cloudinary" is the only provider for now; to switch,
   # add another ImageStorageService implementation and change this value.
   storage:
-    provider: ${IMAGE_STORAGE_PROVIDER:cloudinary}
-    folder-prefix: ${IMAGE_FOLDER_PREFIX:spa}
+    provider: ${IMAGE_STORAGE_PROVIDER}
+    folder-prefix: ${IMAGE_FOLDER_PREFIX}
     cloudinary:
-      cloud-name: ${CLOUDINARY_CLOUD_NAME:}
-      api-key: ${CLOUDINARY_API_KEY:}
-      api-secret: ${CLOUDINARY_API_SECRET:}
+      cloud-name: ${CLOUDINARY_CLOUD_NAME}
+      api-key: ${CLOUDINARY_API_KEY}
+      api-secret: ${CLOUDINARY_API_SECRET}
   clients:
     googleUserInfo:
       url: https://www.googleapis.com
