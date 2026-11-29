@@ -169,3 +169,49 @@ booking-app/
     ├── public/
     └── vite.config.js          dev server on port 3000
 ```
+
+## Git workflow
+
+```text
+feat/xxxx  ── PR ──>  develop  ── PR (release) ──>  main
+```
+
+| Branch | Purpose | Created from | Merges into |
+|---|---|---|---|
+| `main` | Released code | | |
+| `develop` | Finished features waiting for the next release | `main` | `main` |
+| `feat/xxxx` | One feature (replace `xxxx` with a short name) | `develop` | `develop` |
+
+Don't commit directly to `main` or `develop`. Changes reach them through pull requests (PRs).
+
+### Create `develop` (once)
+
+If the `develop` branch doesn't exist yet, create it from `main`:
+
+```bash
+git switch main
+git pull
+git switch -c develop
+git push -u origin develop
+```
+
+### Build a feature
+
+1. Create the feature branch from the latest `develop`:
+
+   ```bash
+   git fetch origin
+   git switch -c feat/xxxx --no-track origin/develop
+   ```
+
+2. Commit your work, then push the branch:
+
+   ```bash
+   git push -u origin feat/xxxx
+   ```
+
+3. When the feature is complete, create a PR from `feat/xxxx` into `develop`.
+
+### Release
+
+When it's time to release, create a PR from `develop` into `main`.
