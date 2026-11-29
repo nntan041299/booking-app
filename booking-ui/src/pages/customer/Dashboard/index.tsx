@@ -72,6 +72,10 @@ const secondaryButton =
   "inline-flex items-center justify-center min-h-11 px-4 rounded-[10px] border border-spa-border-strong bg-white text-spa-ink text-sm font-medium cursor-pointer no-underline hover:bg-spa-canvas " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spa-green";
 
+const rowPrimaryLink =
+  "inline-flex items-center min-h-11 px-4 rounded-[10px] bg-spa-green text-white text-sm font-semibold no-underline hover:bg-spa-green-800 " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spa-green";
+
 const BookIcon = () => (
   <svg
     aria-hidden="true"
@@ -107,6 +111,14 @@ const CustomerDashboard = () => {
         .sort((a, b) => a.startAt.localeCompare(b.startAt)),
     [appointmentsQuery.data],
   );
+  // Unpaid bookings: the slot is held until the customer pays or the hold expires.
+  const waiting = useMemo(
+    () =>
+      (appointmentsQuery.data ?? [])
+        .filter((a) => a.status === "WAITING_PAYMENT")
+        .sort((a, b) => a.startAt.localeCompare(b.startAt)),
+    [appointmentsQuery.data],
+  );
   const past = useMemo(
     () =>
       (appointmentsQuery.data ?? [])
@@ -137,20 +149,25 @@ const CustomerDashboard = () => {
   const isLoading = appointmentsQuery.isLoading;
   const next = upcoming[0];
   const lastVisit = past[0];
-  const isNewGuest = !upcoming.length && !past.length;
+  // The Upcoming tab lists unpaid bookings first, as they need the customer's action.
+  const upcomingRows = [...waiting, ...upcoming];
+  const isNewGuest = !upcomingRows.length && !past.length;
   // Opens on Past when nothing is upcoming, so past visits show right away.
-  const shownTab: Tab = tab ?? (upcoming.length ? "upcoming" : "past");
-  const rows = shownTab === "upcoming" ? upcoming : past;
+  const shownTab: Tab = tab ?? (upcomingRows.length ? "upcoming" : "past");
+  const rows = shownTab === "upcoming" ? upcomingRows : past;
   const name = firstName ?? "";
 
-  const heading = next
+  const heading = upcomingRows.length
     ? `${greeting()}${name ? `, ${name}` : ""}`
     : `${isNewGuest ? "Welcome" : "Welcome back"}${name ? `, ${name}` : ""}`;
+  const waitingText = `${waiting.length} waiting for payment`;
   const subheading = next
-    ? `You have ${upcoming.length} upcoming appointment${upcoming.length === 1 ? "" : "s"}. Your next one is ${relativeDay(next.startAt)}.`
-    : isNewGuest
-      ? "Let's book your first visit."
-      : "Ready for your next visit?";
+    ? `You have ${upcoming.length} upcoming appointment${upcoming.length === 1 ? "" : "s"}${waiting.length ? ` and ${waitingText}` : ""}. Your next one is ${relativeDay(next.startAt)}.`
+    : waiting.length
+      ? `You have ${waiting.length} booking${waiting.length === 1 ? "" : "s"} waiting for payment.`
+      : isNewGuest
+        ? "Let's book your first visit."
+        : "Ready for your next visit?";
 
   return (
     <Layout>
@@ -206,7 +223,7 @@ const CustomerDashboard = () => {
                 <div className="inline-flex gap-1 p-1 bg-spa-canvas rounded-xl">
                   {(
                     [
-                      ["upcoming", `Upcoming (${upcoming.length})`],
+                      ["upcoming", `Upcoming (${upcomingRows.length})`],
                       ["past", `Past (${past.length})`],
                     ] as const
                   ).map(([key, label]) => (
@@ -478,6 +495,7 @@ function WelcomeCard({
 
 function AppointmentRow({ appointment }: { appointment: AppointmentItem }) {
   const isUpcoming = appointment.status === "UPCOMING";
+  const isWaiting = appointment.status === "WAITING_PAYMENT";
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-3.5 py-4 border-t border-spa-divider first:border-t-0">
       <div className="w-15 flex-none text-center bg-spa-canvas rounded-xl py-2">
@@ -501,15 +519,28 @@ function AppointmentRow({ appointment }: { appointment: AppointmentItem }) {
       </div>
       <span
         className={`px-3 py-1 rounded-full text-[13px] font-semibold whitespace-nowrap ${
-          isUpcoming
-            ? "bg-spa-green-50 text-spa-green-800"
-            : "bg-spa-divider text-spa-text"
+          isWaiting
+            ? "bg-[#FBEFD5] text-[#6B4A00]"
+            : isUpcoming
+              ? "bg-spa-green-50 text-spa-green-800"
+              : "bg-spa-divider text-spa-text"
         }`}
       >
-        {isUpcoming ? "Confirmed" : "Completed"}
+        {isWaiting
+          ? "Waiting for payment"
+          : isUpcoming
+            ? "Confirmed"
+            : "Completed"}
       </span>
       <div className="flex flex-wrap gap-2">
-        {isUpcoming ? (
+        {isWaiting ? (
+          <Link
+            to={`/appointments/${appointment.id}/confirm`}
+            className={rowPrimaryLink}
+          >
+            Pay now
+          </Link>
+        ) : isUpcoming ? (
           <button
             type="button"
             onClick={() => downloadCalendarEvent(appointment)}
@@ -520,7 +551,7 @@ function AppointmentRow({ appointment }: { appointment: AppointmentItem }) {
         ) : (
           <Link
             to={`/services/${appointment.serviceId}/book`}
-            className="inline-flex items-center min-h-11 px-4 rounded-[10px] bg-spa-green text-white text-sm font-semibold no-underline hover:bg-spa-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spa-green"
+            className={rowPrimaryLink}
           >
             Book again
           </Link>
