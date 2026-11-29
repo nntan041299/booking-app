@@ -24,9 +24,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.stream.Collectors;
 import java.util.Map;
@@ -224,9 +224,9 @@ public class AppointmentService {
 
     private AppointmentResponse toResponse(Appointment appointment, String employeeName) {
         AppointmentViewStatus status = viewStatus(appointment);
-        // Sent with an offset so the browser counts down correctly in any time zone.
-        OffsetDateTime paymentExpiresAt = status == AppointmentViewStatus.WAITING_PAYMENT
-                ? paymentDeadline(appointment).atZone(ZoneId.systemDefault()).toOffsetDateTime()
+        // Sent as an exact moment so the browser counts down correctly in any time zone.
+        Instant paymentExpiresAt = status == AppointmentViewStatus.WAITING_PAYMENT
+                ? paymentDeadline(appointment).atZone(ZoneId.systemDefault()).toInstant()
                 : null;
         return new AppointmentResponse(appointment.getId(), appointment.getCustomerId(),
                 appointment.getEmployeeId(), employeeName, appointment.getServiceId(),

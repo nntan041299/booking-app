@@ -21,7 +21,7 @@ export interface AppointmentItem {
   paid: boolean;
   status: AppointmentStatus;
   note?: string;
-  /** When the payment hold ends, e.g. "2026-11-22T10:45:00+07:00". Only set while WAITING_PAYMENT. */
+  /** When the payment hold ends, e.g. "2026-11-22T03:45:00Z". Only set while WAITING_PAYMENT. */
   paymentExpiresAt?: string | null;
   /** How many minutes a customer has to pay after booking. */
   paymentWindowMinutes: number;
