@@ -519,7 +519,7 @@ function AppointmentRow({ appointment }: { appointment: AppointmentItem }) {
           </button>
         ) : (
           <Link
-            to="/services"
+            to={`/services/${appointment.serviceId}/book`}
             className="inline-flex items-center min-h-11 px-4 rounded-[10px] bg-spa-green text-white text-sm font-semibold no-underline hover:bg-spa-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spa-green"
           >
             Book again
