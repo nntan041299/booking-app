@@ -173,6 +173,8 @@ The password is applied only when Grafana starts for the first time. If you leav
 
 To check that Prometheus can read the API, open `http://localhost:9090/targets`. The `booking-service` target should be `UP`.
 
+On macOS you can start both from the repository root with `scripts/start-monitoring.sh`.
+
 Stop monitoring with `docker compose stop prometheus grafana`.
 
 If you use a different `MANAGEMENT_PORT`, change it in [`infra/prometheus/prometheus.yml`](infra/prometheus/prometheus.yml) too.
@@ -207,14 +209,20 @@ Install k6 (macOS: `brew install k6`), start the API, and make sure there are se
 k6 run -e BASE_URL=http://localhost:8080/booking-service/api -e PASSWORD='123456789' infra/load-tests/booking.js
 ```
 
+Or use the helper script, which has the same defaults and checks that k6 is installed. Set the variables in the table below in front of it, for example `VUS=10 DURATION=1m scripts/start-load-test.sh`:
+
+```bash
+scripts/start-load-test.sh
+```
+
 This runs one booking. For load, add `-e VUS=10 -e DURATION=1m` (10 users at the same time for 1 minute).
 
 Run k6 on a machine in the same time zone as the API, because booking times have no time zone.
 
 | Variable | Meaning | If not set |
 |---|---|---|
-| `BASE_URL` | API address | required |
-| `PASSWORD` | Password given to the test customers | required |
+| `BASE_URL` | API address | required (the script uses `http://localhost:8080/booking-service/api`) |
+| `PASSWORD` | Password given to the test customers | required (the script uses `123456789`) |
 | `VUS` | Users at the same time | 1 |
 | `DURATION` | How long to run, for example `30s` or `5m` | stops after as many iterations as there are users |
 | `PAY` | `false` leaves bookings unpaid; they expire after the payment window and free the time | pays |
@@ -285,6 +293,9 @@ booking-app/
 │   ├── src/                    pages, components, services, router
 │   ├── public/
 │   └── vite.config.js          dev server on port 3000
+├── scripts/
+│   ├── start-monitoring.sh     starts Prometheus and Grafana
+│   └── start-load-test.sh      runs the k6 load test
 └── infra/
     ├── prometheus/             Prometheus settings
     ├── grafana/                Grafana provisioning and dashboards
