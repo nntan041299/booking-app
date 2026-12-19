@@ -193,6 +193,73 @@ If you use a different `MANAGEMENT_PORT`, change it in [`monitoring/prometheus.y
 - The API port (`8080`) does not serve these endpoints.
 - Prometheus (`9090`) and Grafana (`3001`) only listen on your own machine.
 
+## Load testing
+
+[`booking.js`](booking-service/load-tests/booking.js) is a [Grafana k6](https://grafana.com/docs/k6/latest/) test of the booking flow. Each iteration registers a new customer, signs in, picks a random active service, searches its availability from today onwards, books the **nearest free time** and pays for it. If another user takes that time first, it books the next nearest one.
+
+> It creates real users and appointments. Run it only against a local or test environment.
+
+### Run
+
+Install k6 (macOS: `brew install k6`), start the API, and make sure there are services and employees. From the repository root:
+
+```bash
+k6 run -e BASE_URL=http://localhost:8080/booking-service/api -e PASSWORD='<at least 8 characters>' booking-service/load-tests/booking.js
+```
+
+This runs one booking. For load, add `-e VUS=10 -e DURATION=1m` (10 users at the same time for 1 minute).
+
+Run k6 on a machine in the same time zone as the API, because booking times have no time zone.
+
+| Variable | Meaning | If not set |
+|---|---|---|
+| `BASE_URL` | API address | required |
+| `PASSWORD` | Password given to the test customers | required |
+| `VUS` | Users at the same time | 1 |
+| `DURATION` | How long to run, for example `30s` or `5m` | stops after as many iterations as there are users |
+| `PAY` | `false` leaves bookings unpaid; they expire after the payment window and free the time | pays |
+| `SERVICE_ID` | Always book this service | random |
+| `SEARCH_DAYS` | How many days ahead to search | 14 |
+| `MAX_ATTEMPTS` | Tries per iteration when times are already taken | 20 |
+
+### Results
+
+The run fails if any of these limits is missed:
+
+| Measure | Limit |
+|---|---|
+| `booking_success`: iterations that ended with the booking listed for the customer | more than 95% |
+| `http_req_failed`: failed requests (a taken time does not count) | less than 1% |
+| `http_req_duration`: request time, 95th percentile | under 800 ms |
+| `checks`: passed checks | more than 99% |
+
+k6 also reports `slot_conflicts` (a time was taken by someone else) and `booking_flow_duration` (time for a whole successful flow).
+
+Paid test bookings keep their times busy. A long run can fill the next `SEARCH_DAYS` days, so clean up afterwards.
+
+### Remove the test data
+
+This deletes every user whose email looks like `k6_...@example.com`, and their appointments:
+
+```bash
+docker exec booking-db psql -U admin -d booking-db -c "DELETE FROM appointments WHERE customer_id IN (SELECT id FROM users WHERE email LIKE 'k6\_%@example.com'); DELETE FROM users WHERE email LIKE 'k6\_%@example.com';"
+```
+
+### Optional: show k6 results in Grafana
+
+1. In `booking-service/docker-compose.yml`, add this to the `prometheus` service, then run `docker compose up -d prometheus` again:
+
+   ```yaml
+   command:
+     - --config.file=/etc/prometheus/prometheus.yml
+     - --storage.tsdb.path=/prometheus
+     - --web.enable-remote-write-receiver
+   ```
+
+2. Add `-o experimental-prometheus-rw` to the `k6 run` command, and set `K6_PROMETHEUS_RW_SERVER_URL=http://localhost:9090/api/v1/write`.
+
+The `k6_...` metrics then appear in Grafana under **Explore**.
+
 ## Test accounts
 
 > **Local development only.** These passwords are public. Change or remove these accounts anywhere else, and never use them on a shared or live server.
@@ -213,6 +280,7 @@ booking-app/
 │   │   ├── application.yml     configuration
 │   │   └── db/migration/       Flyway SQL migrations
 │   ├── monitoring/             Prometheus and Grafana settings, dashboards
+│   ├── load-tests/             k6 booking load test
 │   ├── docker-compose.yml      local PostgreSQL, Prometheus, Grafana
 │   └── Dockerfile              runs the built jar
 └── booking-ui/                 web app
