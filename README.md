@@ -175,7 +175,7 @@ To check that Prometheus can read the API, open `http://localhost:9090/targets`.
 
 Stop monitoring with `docker compose stop prometheus grafana`.
 
-If you use a different `MANAGEMENT_PORT`, change it in [`monitoring/prometheus.yml`](monitoring/prometheus.yml) too.
+If you use a different `MANAGEMENT_PORT`, change it in [`prometheus/prometheus.yml`](prometheus/prometheus.yml) too.
 
 ### Useful metrics
 
