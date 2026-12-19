@@ -5,7 +5,7 @@
 # Settings (environment variables, all optional):
 #   BASE_URL  API address   (default http://localhost:8080/booking-service/api)
 #   PASSWORD  test password (default 123456789)
-#   VUS, DURATION, PAY, SERVICE_ID, SEARCH_DAYS, MAX_ATTEMPTS are passed to k6 when set.
+#   PAY, SERVICE_ID, SEARCH_DAYS, MAX_ATTEMPTS are passed to k6 when set.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -19,7 +19,7 @@ BASE_URL="${BASE_URL:-http://localhost:8080/booking-service/api}"
 PASSWORD="${PASSWORD:-123456789}"
 
 args=(-e "BASE_URL=$BASE_URL" -e "PASSWORD=$PASSWORD")
-for name in VUS DURATION PAY SERVICE_ID SEARCH_DAYS MAX_ATTEMPTS; do
+for name in PAY SERVICE_ID SEARCH_DAYS MAX_ATTEMPTS; do
   if [ -n "${!name:-}" ]; then
     args+=(-e "$name=${!name}")
   fi

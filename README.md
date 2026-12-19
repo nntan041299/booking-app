@@ -210,21 +210,19 @@ Start the API first and make sure there are services and employees. Then, from t
 scripts/start-load-test.sh
 ```
 
-For load, set the variables in front of it, for example `VUS=10 DURATION=1m scripts/start-load-test.sh` (10 users at the same time for 1 minute).
+The load is set in the code. To change it, edit `VUS` (users at the same time) and `DURATION` (for example `"1m"`; empty means one iteration per user) near the top of [`booking.js`](infra/load-tests/booking.js). The defaults are 1 user and one iteration.
 
 #### What `scripts/start-load-test.sh` does
 
 - Checks that k6 is installed (macOS: `brew install k6`).
 - Runs [`booking.js`](infra/load-tests/booking.js) with k6, using `BASE_URL` and `PASSWORD` from your environment, or the defaults below.
-- Passes `VUS`, `DURATION`, `PAY`, `SERVICE_ID`, `SEARCH_DAYS` and `MAX_ATTEMPTS` to the test when you set them. Any extra arguments go to `k6 run`.
+- Passes `PAY`, `SERVICE_ID`, `SEARCH_DAYS` and `MAX_ATTEMPTS` to the test when you set them. Any extra arguments go to `k6 run`.
 - Run it on a machine in the same time zone as the API, because booking times have no time zone.
 
 | Variable | Meaning | If not set |
 |---|---|---|
 | `BASE_URL` | API address | `http://localhost:8080/booking-service/api` |
 | `PASSWORD` | Password given to the test customers | `123456789` |
-| `VUS` | Users at the same time | 1 |
-| `DURATION` | How long to run, for example `30s` or `5m` | stops after as many iterations as there are users |
 | `PAY` | `false` leaves bookings unpaid; they expire after the payment window and free the time | pays |
 | `SERVICE_ID` | Always book this service | random |
 | `SEARCH_DAYS` | How many days ahead to search | 14 |
