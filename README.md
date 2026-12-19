@@ -175,7 +175,7 @@ To check that Prometheus can read the API, open `http://localhost:9090/targets`.
 
 Stop monitoring with `docker compose stop prometheus grafana`.
 
-If you use a different `MANAGEMENT_PORT`, change it in [`monitoring/prometheus.yml`](booking-service/monitoring/prometheus.yml) too.
+If you use a different `MANAGEMENT_PORT`, change it in [`monitoring/prometheus.yml`](monitoring/prometheus.yml) too.
 
 ### Useful metrics
 
@@ -212,7 +212,7 @@ booking-app/
 │   ├── src/main/resources/
 │   │   ├── application.yml     configuration
 │   │   └── db/migration/       Flyway SQL migrations
-│   ├── monitoring/             Prometheus and Grafana settings, dashboards
+
 │   ├── docker-compose.yml      local PostgreSQL, Prometheus, Grafana
 │   └── Dockerfile              runs the built jar
 └── booking-ui/                 web app
