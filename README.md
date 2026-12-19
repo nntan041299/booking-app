@@ -157,11 +157,10 @@ The API publishes metrics through Spring Boot Actuator, Prometheus collects them
 ### Start
 
 1. Set `MANAGEMENT_PORT=8081` and `MANAGEMENT_ADDRESS=127.0.0.1` for the API, then restart it.
-2. Choose a Grafana password and start the two containers:
+2. Run the script from the repository root:
 
    ```bash
-   cd booking-service
-   GF_SECURITY_ADMIN_PASSWORD='admin' docker compose up -d prometheus grafana
+   scripts/start-monitoring.sh
    ```
 
 3. Open Grafana at `http://localhost:3001` and sign in as `admin`. The dashboards are in the **Booking App** folder:
@@ -169,13 +168,15 @@ The API publishes metrics through Spring Boot Actuator, Prometheus collects them
    - **JVM (Micrometer)**: memory, CPU, threads, garbage collection, requests
    - **Spring Boot JDBC & HikariCP**: database connection pool
 
-The password is applied only when Grafana starts for the first time. If you leave it out, Grafana uses its default password (`admin`) and asks you to change it.
-
 To check that Prometheus can read the API, open `http://localhost:9090/targets`. The `booking-service` target should be `UP`.
 
-On macOS you can start both from the repository root with `scripts/start-monitoring.sh`.
+#### What `scripts/start-monitoring.sh` does
 
-Stop monitoring with `docker compose stop prometheus grafana`.
+- Checks that Docker is installed and running.
+- Starts the Prometheus and Grafana containers from [`booking-service/docker-compose.yml`](booking-service/docker-compose.yml), using the settings in `infra/`.
+- Prints the addresses: Prometheus at `http://localhost:9090` and Grafana at `http://localhost:3001`.
+- To set the Grafana password on its first start, put `GF_SECURITY_ADMIN_PASSWORD='...'` in front of the command. Without it, Grafana uses its default password (`admin`) and asks you to change it.
+- To stop them, run `docker compose stop prometheus grafana` in `booking-service`.
 
 If you use a different `MANAGEMENT_PORT`, change it in [`infra/prometheus/prometheus.yml`](infra/prometheus/prometheus.yml) too.
 
@@ -203,26 +204,25 @@ If you use a different `MANAGEMENT_PORT`, change it in [`infra/prometheus/promet
 
 ### Run
 
-Install k6 (macOS: `brew install k6`), start the API, and make sure there are services and employees. From the repository root:
-
-```bash
-k6 run -e BASE_URL=http://localhost:8080/booking-service/api -e PASSWORD='123456789' infra/load-tests/booking.js
-```
-
-Or use the helper script, which has the same defaults and checks that k6 is installed. Set the variables in the table below in front of it, for example `VUS=10 DURATION=1m scripts/start-load-test.sh`:
+Start the API first and make sure there are services and employees. Then, from the repository root:
 
 ```bash
 scripts/start-load-test.sh
 ```
 
-This runs one booking. For load, add `-e VUS=10 -e DURATION=1m` (10 users at the same time for 1 minute).
+For load, set the variables in front of it, for example `VUS=10 DURATION=1m scripts/start-load-test.sh` (10 users at the same time for 1 minute).
 
-Run k6 on a machine in the same time zone as the API, because booking times have no time zone.
+#### What `scripts/start-load-test.sh` does
+
+- Checks that k6 is installed (macOS: `brew install k6`).
+- Runs [`booking.js`](infra/load-tests/booking.js) with k6, using `BASE_URL` and `PASSWORD` from your environment, or the defaults below.
+- Passes `VUS`, `DURATION`, `PAY`, `SERVICE_ID`, `SEARCH_DAYS` and `MAX_ATTEMPTS` to the test when you set them. Any extra arguments go to `k6 run`.
+- Run it on a machine in the same time zone as the API, because booking times have no time zone.
 
 | Variable | Meaning | If not set |
 |---|---|---|
-| `BASE_URL` | API address | required (the script uses `http://localhost:8080/booking-service/api`) |
-| `PASSWORD` | Password given to the test customers | required (the script uses `123456789`) |
+| `BASE_URL` | API address | `http://localhost:8080/booking-service/api` |
+| `PASSWORD` | Password given to the test customers | `123456789` |
 | `VUS` | Users at the same time | 1 |
 | `DURATION` | How long to run, for example `30s` or `5m` | stops after as many iterations as there are users |
 | `PAY` | `false` leaves bookings unpaid; they expire after the payment window and free the time | pays |
@@ -264,7 +264,11 @@ docker exec booking-db psql -U admin -d booking-db -c "DELETE FROM appointments 
      - --web.enable-remote-write-receiver
    ```
 
-2. Add `-o experimental-prometheus-rw` to the `k6 run` command, and set `K6_PROMETHEUS_RW_SERVER_URL=http://localhost:9090/api/v1/write`.
+2. Run the test with the output option:
+
+   ```bash
+   K6_PROMETHEUS_RW_SERVER_URL=http://localhost:9090/api/v1/write scripts/start-load-test.sh -o experimental-prometheus-rw
+   ```
 
 The `k6_...` metrics then appear in Grafana under **Explore**.
 
