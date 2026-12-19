@@ -27,13 +27,11 @@ const bookingSuccess = new Rate("booking_success");
 const slotConflicts = new Counter("slot_conflicts");
 const bookingFlow = new Trend("booking_flow_duration", true);
 
-// ---- Load settings: edit these two lines to change the load ----
-const VUS = 1; // users at the same time
-const DURATION = ""; // for example "30s" or "5m"; empty = one iteration per user, then stop
-// -----------------------------------------------------------------
+// Without DURATION the run does one iteration per user (VUS, or 1).
+const vus = Number(__ENV.VUS || 1);
 export const options = {
-  vus: VUS,
-  ...(DURATION ? { duration: DURATION } : { iterations: VUS }),
+  vus,
+  ...(__ENV.DURATION ? { duration: __ENV.DURATION } : { iterations: vus }),
   thresholds: {
     http_req_failed: ["rate<0.01"],
     http_req_duration: ["p(95)<800"],
