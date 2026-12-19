@@ -161,7 +161,7 @@ The API publishes metrics through Spring Boot Actuator, Prometheus collects them
 
    ```bash
    cd booking-service
-   GF_SECURITY_ADMIN_PASSWORD='<your password>' docker compose up -d prometheus grafana
+   GF_SECURITY_ADMIN_PASSWORD='admin' docker compose up -d prometheus grafana
    ```
 
 3. Open Grafana at `http://localhost:3001` and sign in as `admin`. The dashboards are in the **Booking App** folder:
@@ -175,7 +175,7 @@ To check that Prometheus can read the API, open `http://localhost:9090/targets`.
 
 Stop monitoring with `docker compose stop prometheus grafana`.
 
-If you use a different `MANAGEMENT_PORT`, change it in [`prometheus/prometheus.yml`](prometheus/prometheus.yml) too.
+If you use a different `MANAGEMENT_PORT`, change it in [`infra/prometheus/prometheus.yml`](infra/prometheus/prometheus.yml) too.
 
 ### Useful metrics
 
@@ -195,7 +195,7 @@ If you use a different `MANAGEMENT_PORT`, change it in [`prometheus/prometheus.y
 
 ## Load testing
 
-[`booking.js`](booking-service/load-tests/booking.js) is a [Grafana k6](https://grafana.com/docs/k6/latest/) test of the booking flow. Each iteration registers a new customer, signs in, picks a random active service, searches its availability from today onwards, books the **nearest free time** and pays for it. If another user takes that time first, it books the next nearest one.
+[`booking.js`](infra/load-tests/booking.js) is a [Grafana k6](https://grafana.com/docs/k6/latest/) test of the booking flow. Each iteration registers a new customer, signs in, picks a random active service, searches its availability from today onwards, books the **nearest free time** and pays for it. If another user takes that time first, it books the next nearest one.
 
 > It creates real users and appointments. Run it only against a local or test environment.
 
@@ -204,7 +204,7 @@ If you use a different `MANAGEMENT_PORT`, change it in [`prometheus/prometheus.y
 Install k6 (macOS: `brew install k6`), start the API, and make sure there are services and employees. From the repository root:
 
 ```bash
-k6 run -e BASE_URL=http://localhost:8080/booking-service/api -e PASSWORD='<at least 8 characters>' booking-service/load-tests/booking.js
+k6 run -e BASE_URL=http://localhost:8080/booking-service/api -e PASSWORD='123456789' infra/load-tests/booking.js
 ```
 
 This runs one booking. For load, add `-e VUS=10 -e DURATION=1m` (10 users at the same time for 1 minute).
@@ -279,15 +279,16 @@ booking-app/
 │   ├── src/main/resources/
 │   │   ├── application.yml     configuration
 │   │   └── db/migration/       Flyway SQL migrations
-│   ├── load-tests/             k6 booking load test
 │   ├── docker-compose.yml      local PostgreSQL, Prometheus, Grafana
 │   └── Dockerfile              runs the built jar
 ├── booking-ui/                 web app
 │   ├── src/                    pages, components, services, router
 │   ├── public/
 │   └── vite.config.js          dev server on port 3000
-├── prometheus/                 Prometheus settings
-└── grafana/                    Grafana provisioning and dashboards
+└── infra/
+    ├── prometheus/             Prometheus settings
+    ├── grafana/                Grafana provisioning and dashboards
+    └── load-tests/             k6 booking load test
 ```
 
 ## Git workflow
