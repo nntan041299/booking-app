@@ -33,7 +33,7 @@ PASSWORD="${PASSWORD:-123456789}"
 BACKEND_PORT="${BACKEND_PORT:-8080}"
 HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-180}"
 ENV_FILE="$REPO_ROOT/scripts/.env"
-LOG_FILE="$REPO_ROOT/booking-service/target/backend.log"
+LOG_FILE="$REPO_ROOT/scripts/backend.log"
 
 if [ ! -f "$ENV_FILE" ]; then
   echo "Missing $ENV_FILE. Copy scripts/.env.example to scripts/.env and fill it in." >&2

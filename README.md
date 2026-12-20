@@ -216,7 +216,7 @@ The load is set in the script. To change it, edit `VUS` (users at the same time)
 
 - Checks that k6 and Maven are installed (macOS: `brew install k6 maven`) and that `scripts/.env` exists.
 - Stops the backend that is listening on port `8080` (set `BACKEND_PORT` for another port).
-- Starts a new backend with `mvn spring-boot:run`, loading the variables from `scripts/.env` (the same variables as step 2). Its log is `booking-service/target/backend.log`. The backend keeps running after the test.
+- Starts a new backend with `mvn spring-boot:run`, loading the variables from `scripts/.env` (the same variables as step 2). Its log is `scripts/backend.log`. The backend keeps running after the test.
 - Waits until `BASE_URL/health` answers (up to 180 seconds, set `HEALTH_TIMEOUT` to change it). If the backend stops or is not healthy in time, the script exits and the test does not run.
 - Runs [`booking.js`](infra/load-tests/booking.js) with k6, using `BASE_URL` and `PASSWORD` from your environment, or the defaults below.
 - Passes its `VUS` and `DURATION` settings, and `PAY`, `SERVICE_ID`, `SEARCH_DAYS` and `MAX_ATTEMPTS` to the test when you set them. Any extra arguments go to `k6 run`.
