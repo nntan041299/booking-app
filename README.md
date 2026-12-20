@@ -204,17 +204,20 @@ If you use a different `MANAGEMENT_PORT`, change it in [`infra/prometheus/promet
 
 ### Run
 
-Start the API first and make sure there are services and employees. Then, from the repository root:
+Create `scripts/.env` first (copy [`scripts/.env.example`](scripts/.env.example) and replace every `<...>` value; git ignores it) and make sure there are services and employees in the database. The script restarts the API for you. Then, from the repository root:
 
 ```bash
 scripts/start-load-test.sh
 ```
 
-The load is set in the script. To change it, edit `VUS` (users at the same time) and `DURATION` (for example `"1m"`; empty means one iteration per user) at the top of [`scripts/start-load-test.sh`](scripts/start-load-test.sh). The defaults are 1 user and one iteration.
+The load is set in the script. To change it, edit `VUS` (users at the same time) and `DURATION` (for example `"1m"`; empty means one iteration per user) at the top of [`scripts/start-load-test.sh`](scripts/start-load-test.sh). The defaults are 1000 users for 1 minute.
 
 #### What `scripts/start-load-test.sh` does
 
-- Checks that k6 is installed (macOS: `brew install k6`).
+- Checks that k6 and Maven are installed (macOS: `brew install k6 maven`) and that `scripts/.env` exists.
+- Stops the backend that is listening on port `8080` (set `BACKEND_PORT` for another port).
+- Starts a new backend with `mvn spring-boot:run`, loading the variables from `scripts/.env` (the same variables as step 2). Its log is `scripts/backend.log`. The backend keeps running after the test.
+- Waits until `BASE_URL/health` answers (up to 180 seconds, set `HEALTH_TIMEOUT` to change it). If the backend stops or is not healthy in time, the script exits and the test does not run.
 - Runs [`booking.js`](infra/load-tests/booking.js) with k6, using `BASE_URL` and `PASSWORD` from your environment, or the defaults below.
 - Passes its `VUS` and `DURATION` settings, and `PAY`, `SERVICE_ID`, `SEARCH_DAYS` and `MAX_ATTEMPTS` to the test when you set them. Any extra arguments go to `k6 run`.
 - Run it on a machine in the same time zone as the API, because booking times have no time zone.
@@ -296,6 +299,7 @@ booking-app/
 │   ├── public/
 │   └── vite.config.js          dev server on port 3000
 ├── scripts/
+│   ├── .env.example            template for scripts/.env
 │   ├── start-monitoring.sh     starts Prometheus and Grafana
 │   └── start-load-test.sh      runs the k6 load test
 └── infra/
