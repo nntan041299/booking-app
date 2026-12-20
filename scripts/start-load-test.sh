@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Restarts the backend with booking-service/.env, waits until it is healthy,
+# Restarts the backend with scripts/.env, waits until it is healthy,
 # then runs the k6 booking load test (macOS). It creates real users and
 # bookings, so use it only against a local or test environment.
 # Usage: scripts/start-load-test.sh [extra k6 args]
@@ -32,11 +32,11 @@ BASE_URL="${BASE_URL:-http://localhost:8080/booking-service/api}"
 PASSWORD="${PASSWORD:-123456789}"
 BACKEND_PORT="${BACKEND_PORT:-8080}"
 HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-180}"
-ENV_FILE="$REPO_ROOT/booking-service/.env"
+ENV_FILE="$REPO_ROOT/scripts/.env"
 LOG_FILE="$REPO_ROOT/booking-service/target/backend.log"
 
 if [ ! -f "$ENV_FILE" ]; then
-  echo "Missing $ENV_FILE. Create it first (see the README, step 2)." >&2
+  echo "Missing $ENV_FILE. Copy scripts/.env.example to scripts/.env and fill it in." >&2
   exit 1
 fi
 
