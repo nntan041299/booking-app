@@ -12,8 +12,8 @@
 set -euo pipefail
 
 # ---- Load settings: edit these two lines to change the load ----
-VUS=1        # users at the same time
-DURATION=""  # for example "30s" or "5m"; empty = one iteration per user, then stop
+VUS=1000        # users at the same time
+DURATION="1m"  # for example "30s" or "5m"; empty = one iteration per user, then stop
 # -----------------------------------------------------------------
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

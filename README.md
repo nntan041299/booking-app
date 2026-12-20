@@ -210,7 +210,7 @@ Create `scripts/.env` first (copy [`scripts/.env.example`](scripts/.env.example)
 scripts/start-load-test.sh
 ```
 
-The load is set in the script. To change it, edit `VUS` (users at the same time) and `DURATION` (for example `"1m"`; empty means one iteration per user) at the top of [`scripts/start-load-test.sh`](scripts/start-load-test.sh). The defaults are 1 user and one iteration.
+The load is set in the script. To change it, edit `VUS` (users at the same time) and `DURATION` (for example `"1m"`; empty means one iteration per user) at the top of [`scripts/start-load-test.sh`](scripts/start-load-test.sh). The defaults are 1000 users for 1 minute.
 
 #### What `scripts/start-load-test.sh` does
 
